@@ -1,0 +1,492 @@
+{% extends "base.html" %}
+
+{% block title %}Battle Arena - RPG Game{% endblock %}
+
+{% block header %}
+<h1>⚔️ Battle Arena ⚔️</h1>
+<p class="subtitle">Face King Kaelthorn in Epic Combat!</p>
+{% endblock %}
+
+{% block content %}
+<!-- Game Status -->
+<div class="grid grid-2">
+    <!-- Player Stats -->
+    <div class="card">
+        <h3 style="color: #4CAF50; margin-bottom: 15px; text-align: center;">🦸 Your Hero</h3>
+        <div id="player-info">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <h4 id="player-name" style="color: #1C9C5C;">Loading...</h4>
+                <p id="player-class" style="color: #69695C; font-style: italic;"></p>
+            </div>
+            <div class="health-bar" style="margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <span style="color: #4CAF50;">❤️ Health</span>
+                    <span id="player-health" style="color: white; font-weight: bold;">100/100</span>
+                </div>
+                <div style="width: 100%; height: 20px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden;">
+                    <div id="player-health-bar" class="health-bar-fill" style="width: 100%; height: 100%; background: linear-gradient(90deg, #4CAF50, #81C784); transition: width 0.5s ease;"></div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #ff9800;">⚔️ Attack</span>
+                <span id="player-attack" style="color: white; font-weight: bold;">25</span>
+            </div>
+            <div id="player-status" style="margin-top: 10px; font-size: 0.9em;"></div>
+        </div>
+    </div>
+    
+    <!-- Enemy Stats -->
+    <div class="card">
+        <h3 style="color: #f44336; margin-bottom: 15px; text-align: center;">🧙‍♂️ King Kaelthorn</h3>
+        <div id="wizard-info">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <div style="font-size: 3em;">👑</div>
+                <h4 style="color: #1C9C5C;">The Thorn-Crowned Sorcerer</h4>
+            </div>
+            <div class="health-bar" style="margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <span style="color: #f44336;">💀 Health</span>
+                    <span id="wizard-health" style="color: white; font-weight: bold;">200/200</span>
+                </div>
+                <div style="width: 100%; height: 20px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden;">
+                    <div id="wizard-health-bar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #7E0C0C, #5B3B89); transition: width 0.5s ease;"></div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #ff9800;">⚔️ Attack</span>
+                <span id="wizard-attack" style="color: white; font-weight: bold;">18</span>
+            </div>
+            <div id="wizard-status" style="margin-top: 10px; font-size: 0.9em;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Battle Log -->
+<div class="card">
+    <h3 style="color: #1C9C5C; margin-bottom: 15px; text-align: center;">📜 Battle Chronicle</h3>
+    <div id="battle-log" style="height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);">
+        <p style="color: #69695C; font-style: italic;">The battle begins...</p>
+    </div>
+    <div style="margin-top: 10px; text-align: center;">
+        <span style="color: #1C9C5C;">Turn: </span>
+        <span id="turn-counter" style="color: white; font-weight: bold;">1</span>
+    </div>
+</div>
+
+<!-- Action Panel -->
+<div class="card" id="action-panel">
+    <h3 style="color: #1C9C5C; margin-bottom: 20px; text-align: center;">⚔️ Choose Your Action</h3>
+    
+    <div class="grid grid-2" style="gap: 15px;">
+        <button id="attack-btn" class="btn btn-danger" style="height: 60px;">
+            <i class="fas fa-sword"></i> Attack
+        </button>
+        <button id="heal-btn" class="btn btn-success" style="height: 60px;">
+            <i class="fas fa-heart"></i> Heal
+        </button>
+    </div>
+    
+    <div style="margin: 20px 0;">
+        <button id="abilities-btn" class="btn btn-warning" style="width: 100%; height: 50px;">
+            <i class="fas fa-magic"></i> Special Abilities
+        </button>
+    </div>
+    
+    <!-- Special Abilities Panel -->
+    <div id="abilities-panel" class="hidden" style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+        <h4 style="color: #1C9C5C; margin-bottom: 15px; text-align: center;">🌟 Special Abilities</h4>
+        <div id="abilities-list" class="grid grid-2" style="gap: 10px;">
+            <!-- Abilities will be loaded here -->
+        </div>
+        <div style="text-align: center; margin-top: 15px;">
+            <button id="cancel-abilities-btn" class="btn btn-primary">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Victory/Defeat Background Overlays -->
+<div id="victory-overlay" class="victory-overlay hidden"></div>
+<div id="defeat-overlay" class="defeat-overlay hidden"></div>
+
+<!-- Game Over Modal -->
+<div id="game-over-modal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1001; display: flex; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 500px; text-align: center; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px);">
+        <div id="victory-content" class="hidden">
+            <h2 style="color: #D4AF37; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(255,255,255,0.5);">🏆 VICTORY! 🏆</h2>
+            <p style="margin-bottom: 20px; color: #333;">King Kaelthorn has been vanquished!</p>
+            <p style="color: #D4AF37; margin-bottom: 30px; font-weight: bold; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">The realm is saved! Light returns to the land! ✨</p>
+        </div>
+        <div id="defeat-content" class="hidden">
+            <h2 style="color: #7E0C0C; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(255,255,255,0.5);">💀 DEFEAT 💀</h2>
+            <p style="margin-bottom: 20px; color: #333;">You have fallen in battle...</p>
+            <p style="color: #7E0C0C; margin-bottom: 30px; font-weight: bold; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">The realm falls into darkness... 🌑</p>
+        </div>
+        <p style="color: #333;">Battle completed in <span id="final-turn-count">0</span> turns!</p>
+        <div style="margin-top: 30px;">
+            <a href="/" class="btn btn-primary">Play Again</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ability-btn {
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        color: black;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        min-height: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .ability-btn:hover:not(.disabled) {
+        background: rgba(28, 156, 92, 0.2);
+        border-color: #1C9C5C;
+        transform: translateY(-2px);
+    }
+    
+    .ability-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .ability-btn .cooldown {
+        color: #f44336;
+        font-size: 0.8em;
+        margin-top: 5px;
+    }
+    
+    #battle-log {
+        scrollbar-width: thin;
+        scrollbar-color: #1C9C5C transparent;
+    }
+    
+    #battle-log::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    #battle-log::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    #battle-log::-webkit-scrollbar-thumb {
+        background: #1C9C5C;
+        border-radius: 3px;
+    }
+    
+    .battle-message {
+        margin-bottom: 8px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .battle-message.player-action {
+        border-left: 3px solid #4CAF50;
+    }
+    
+    .battle-message.enemy-action {
+        border-left: 3px solid #f44336;
+    }
+    
+    .battle-message.system {
+        border-left: 3px solid #7E0C0C;
+        font-style: italic;
+    }
+    
+    /* Character-specific health bar colors */
+    .health-bar-fill.warrior {
+        background: linear-gradient(90deg, #6E7B8B, #E25822) !important;
+    }
+    
+    .health-bar-fill.mage {
+        background: linear-gradient(90deg, #5A2A83, #FF9D2E) !important;
+    }
+    
+    .health-bar-fill.archer {
+        background: linear-gradient(90deg, #2F6F4E, #D9E2EC) !important;
+    }
+    
+    .health-bar-fill.paladin {
+        background: linear-gradient(90deg, #D4AF37, #93B7BE) !important;
+    }
+    
+    .health-bar-fill.fae {
+        background: linear-gradient(90deg, #3A8C55, #C67BA6) !important;
+    }
+</style>
+
+<script>
+    let gameState = null;
+    let abilitiesShown = false;
+    
+    // Helper function to get display names for character classes
+    function getClassDisplayName(classType) {
+        const classNames = {
+            'Warrior': 'The Iron Vanguard',
+            'Mage': 'Keeper of Arcane Flame', 
+            'Archer': 'Phantom of the Glade',
+            'Paladin': 'Radiant Shieldbearer',
+            'FaeEnchanter': 'Voice of the Sylvan Veil'
+        };
+        return classNames[classType] || classType;
+    }
+    
+    // Load initial game state
+    async function loadGameState() {
+        try {
+            const response = await fetch('/get_game_state');
+            if (response.ok) {
+                gameState = await response.json();
+                updateUI();
+                return gameState;
+            } else {
+                window.location.href = '/';
+            }
+        } catch (error) {
+            console.error('Error loading game state:', error);
+            window.location.href = '/';
+        }
+    }
+    
+    // Update UI with current game state
+    function updateUI() {
+        if (!gameState) return;
+        
+        const player = gameState.player;
+        const wizard = gameState.wizard;
+        
+        // Update player info
+        document.getElementById('player-name').textContent = player.name;
+        document.getElementById('player-class').textContent = getClassDisplayName(player.class_type);
+        document.getElementById('player-health').textContent = `${player.health}/${player.max_health}`;
+        document.getElementById('player-attack').textContent = player.attack_power;
+        
+        // Apply character-specific health bar styling
+        const healthBar = document.getElementById('player-health-bar');
+        healthBar.className = 'health-bar-fill ' + player.class_type.toLowerCase();
+        
+        const playerHealthPercent = (player.health / player.max_health) * 100;
+        healthBar.style.width = playerHealthPercent + '%';
+        
+        // Update wizard info
+        document.getElementById('wizard-health').textContent = `${wizard.health}/${wizard.max_health}`;
+        document.getElementById('wizard-attack').textContent = wizard.attack_power;
+        
+        const wizardHealthPercent = (wizard.health / wizard.max_health) * 100;
+        document.getElementById('wizard-health-bar').style.width = wizardHealthPercent + '%';
+        
+        // Update turn counter
+        document.getElementById('turn-counter').textContent = gameState.turn_count || 1;
+        
+        // Update status effects
+        updateStatusEffects(player, wizard);
+    }
+    
+    // Update status effects display
+    function updateStatusEffects(player, wizard) {
+        const playerStatus = document.getElementById('player-status');
+        const wizardStatus = document.getElementById('wizard-status');
+        
+        let playerEffects = [];
+        let wizardEffects = [];
+        
+        if (player.shield_active) playerEffects.push('🛡️ Shield Active');
+        if (player.evade_next) playerEffects.push('💨 Evade Ready');
+        
+        if (wizard.sentinel_active) wizardEffects.push('🌿 Sentinel Active');
+        if (wizard.sentinel_summoning > 0) wizardEffects.push('⚡ Summoning...');
+        if (wizard.phase === 2) wizardEffects.push('🔥 Enraged');
+        
+        playerStatus.innerHTML = playerEffects.length > 0 ? playerEffects.join('<br>') : '';
+        wizardStatus.innerHTML = wizardEffects.length > 0 ? wizardEffects.join('<br>') : '';
+    }
+    
+    // Add message to battle log
+    function addToBattleLog(message, type = 'system') {
+        const battleLog = document.getElementById('battle-log');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `battle-message ${type}`;
+        messageDiv.textContent = message;
+        battleLog.appendChild(messageDiv);
+        battleLog.scrollTop = battleLog.scrollHeight;
+    }
+    
+    // Perform player action
+    async function performAction(action) {
+        if (!gameState) return;
+        
+        // Disable buttons during action
+        disableActionButtons(true);
+        
+        try {
+            const response = await fetch('/player_action', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ action: action })
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                
+                if (result.success || result.messages) {
+                    // Update game state
+                    gameState.player = result.player;
+                    gameState.wizard = result.wizard;
+                    gameState.turn_count = result.turn_count;
+                    
+                    // Add messages to battle log
+                    if (result.messages) {
+                        result.messages.forEach(message => {
+                            addToBattleLog(message);
+                        });
+                    }
+                    
+                    // Update UI
+                    updateUI();
+                    
+                    // Check for game over
+                    if (result.battle_over) {
+                        showGameOverModal(result.victory, result.turn_count);
+                    }
+                }
+                
+                // Hide abilities panel if shown
+                hideAbilitiesPanel();
+                
+            } else {
+                addToBattleLog('Action failed. Please try again.', 'system');
+            }
+        } catch (error) {
+            console.error('Action error:', error);
+            addToBattleLog('Network error. Please try again.', 'system');
+        } finally {
+            disableActionButtons(false);
+        }
+    }
+    
+    // Load and show abilities
+    async function showAbilities() {
+        if (abilitiesShown) {
+            hideAbilitiesPanel();
+            return;
+        }
+        
+        try {
+            const response = await fetch('/get_abilities');
+            if (response.ok) {
+                const data = await response.json();
+                const abilitiesList = document.getElementById('abilities-list');
+                
+                abilitiesList.innerHTML = '';
+                
+                data.abilities.forEach(ability => {
+                    const abilityBtn = document.createElement('div');
+                    abilityBtn.className = `ability-btn ${ability.cooldown > 0 ? 'disabled' : ''}`;
+                    abilityBtn.onclick = () => {
+                        if (ability.cooldown === 0) {
+                            performAction(`ability_${ability.id}`);
+                        }
+                    };
+                    
+                    abilityBtn.innerHTML = `
+                        <div style="font-size: 1.2em;">${ability.icon} ${ability.name}</div>
+                        <div style="font-size: 0.8em; color: #69695C;">${ability.description}</div>
+                        ${ability.cooldown > 0 ? `<div class="cooldown">Cooldown: ${ability.cooldown}</div>` : ''}
+                    `;
+                    
+                    abilitiesList.appendChild(abilityBtn);
+                });
+                
+                document.getElementById('abilities-panel').classList.remove('hidden');
+                document.getElementById('abilities-btn').textContent = 'Cancel Abilities';
+                abilitiesShown = true;
+            }
+        } catch (error) {
+            console.error('Error loading abilities:', error);
+        }
+    }
+    
+    // Hide abilities panel
+    function hideAbilitiesPanel() {
+        document.getElementById('abilities-panel').classList.add('hidden');
+        document.getElementById('abilities-btn').innerHTML = '<i class="fas fa-magic"></i> Special Abilities';
+        abilitiesShown = false;
+    }
+    
+    // Disable/enable action buttons
+    function disableActionButtons(disabled) {
+        document.getElementById('attack-btn').disabled = disabled;
+        document.getElementById('heal-btn').disabled = disabled;
+        document.getElementById('abilities-btn').disabled = disabled;
+    }
+    
+    // Show game over modal
+    function showGameOverModal(victory, turnCount) {
+        document.getElementById('final-turn-count').textContent = turnCount || 0;
+        
+        // Show appropriate background overlay
+        if (victory) {
+            document.getElementById('victory-overlay').classList.remove('hidden');
+            document.getElementById('victory-content').classList.remove('hidden');
+            document.getElementById('defeat-content').classList.add('hidden');
+        } else {
+            document.getElementById('defeat-overlay').classList.remove('hidden');
+            document.getElementById('victory-content').classList.add('hidden');
+            document.getElementById('defeat-content').classList.remove('hidden');
+        }
+        
+        // Show modal after a brief delay for dramatic effect
+        setTimeout(() => {
+            document.getElementById('game-over-modal').classList.remove('hidden');
+        }, 1000);
+        
+        disableActionButtons(true);
+    }
+    
+    // Event listeners
+    document.getElementById('attack-btn').addEventListener('click', () => performAction('attack'));
+    document.getElementById('heal-btn').addEventListener('click', () => performAction('heal'));
+    document.getElementById('abilities-btn').addEventListener('click', showAbilities);
+    document.getElementById('cancel-abilities-btn').addEventListener('click', hideAbilitiesPanel);
+    
+    // Update particles based on character class
+    function updateParticlesForCharacter(classType) {
+        const particles = document.querySelectorAll('.particle');
+        const classMap = {
+            'Warrior': 'warrior',
+            'Mage': 'mage', 
+            'Archer': 'archer',
+            'Paladin': 'paladin',
+            'FaeEnchanter': 'fae'
+        };
+        
+        const particleClass = classMap[classType] || '';
+        particles.forEach(particle => {
+            particle.className = 'particle ' + particleClass;
+        });
+    }
+    
+    // Initialize game
+    document.addEventListener('DOMContentLoaded', () => {
+        loadGameState().then(() => {
+            if (gameState && gameState.player) {
+                updateParticlesForCharacter(gameState.player.class_type);
+            }
+        });
+        addToBattleLog('🌙 As the hero approaches the obsidian spire of Kaelthorn\'s dominion...');
+        addToBattleLog('🌩️ Thunder rumbles, as thorned shadows writhe across the storm-charged sky!');
+        addToBattleLog('🚪 The massive thorn-wreathed doors groan open, as if alive...');
+        addToBattleLog('⚔️ The clash begins! Steel yourself, hero...');
+    });
+</script>
+{% endblock %}

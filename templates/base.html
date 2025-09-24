@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RPG Battle Game{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', 'Georgia', 'Garamond', serif;
+            background: linear-gradient(135deg, #0B0C10 0%, #1a1a2e 50%, #5B3B89 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            transition: background 2s ease;
+        }
+        
+        p {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        input[type="text"] {
+            font-family: 'Times New Roman', 'Georgia', 'Garamond', serif;
+        }
+        
+        label {
+            font-family: 'Times New Roman', 'Georgia', 'Garamond', serif;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #7E0C0C, transparent);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #E8B92E, #E78E1E, #CA041E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            color: #69695C;
+            font-style: italic;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, #F6EDDB 0%, #BFB9AA 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(191, 185, 170, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            color: #333;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Times New Roman', 'Georgia', 'Garamond', serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn.btn-primary {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn.btn-success {
+            background: linear-gradient(45deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .btn.btn-danger {
+            background: linear-gradient(45deg, #fc466b 0%, #3f5efb 100%);
+        }
+        
+        .btn.btn-warning {
+            background: linear-gradient(45deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+        
+        .mt-3 {
+            margin-top: 1rem;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .grid-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+        
+        /* Character-specific color themes */
+        .warrior-theme {
+            --primary: #6E7B8B;
+            --accent: #8C1C13;
+            --highlight: #E25822;
+        }
+        
+        .mage-theme {
+            --primary: #5A2A83;
+            --accent: #3C8DAD;
+            --highlight: #FF9D2E;
+        }
+        
+        .archer-theme {
+            --primary: #2F6F4E;
+            --accent: #8B5E3C;
+            --highlight: #D9E2EC;
+        }
+        
+        .paladin-theme {
+            --primary: #E8E6E1;
+            --accent: #D4AF37;
+            --highlight: #93B7BE;
+        }
+        
+        .fae-theme {
+            --primary: #3A8C55;
+            --accent: #C67BA6;
+            --highlight: #C7D3D9;
+        }
+        
+        .kaelthorn-theme {
+            --primary: #0B0C10;
+            --accent: #3C7A32;
+            --highlight: #7E0C0C;
+            --secondary: #5B3B89;
+        }
+        
+        /* Victory/Defeat background overlays */
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 999;
+            opacity: 0;
+            animation: fadeToLight 2s ease forwards;
+        }
+        
+        .defeat-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 999;
+            opacity: 0;
+            animation: fadeToDark 2s ease forwards;
+        }
+        
+        @keyframes fadeToLight {
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeToDark {
+            to { opacity: 1; }
+        }
+        
+        /* Particle background animation */
+        .particle {
+            position: absolute;
+            background: #7E0C0C;
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.7;
+        }
+        
+        .particle.warrior { background: #E25822; }
+        .particle.mage { background: #FF9D2E; }
+        .particle.archer { background: #D9E2EC; }
+        .particle.paladin { background: #D4AF37; }
+        .particle.fae { background: #C67BA6; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            {% block header %}
+            <h1>🏰 RPG Battle Game 🏰</h1>
+            <p class="subtitle">Enter the Dominion of Kaelthorn</p>
+            {% endblock %}
+        </div>
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', createParticles);
+    </script>
+</body>
+</html>
